@@ -6,6 +6,7 @@ import './ui/styles/base.css';
 import './ui/styles/screens.css';
 import './ui/styles/game.css';
 import './ui/styles/library.css';
+import './ui/styles/tools.css';
 
 render(<App />, document.getElementById("app")!);
 window.__barsUp = { ...(window.__barsUp ?? {}), engine };

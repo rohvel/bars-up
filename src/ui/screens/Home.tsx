@@ -74,7 +74,7 @@ export function Home() {
       </nav>
       <footer class="foot">
         <span>Rhymes from the CMU Pronouncing Dictionary. Beats synthesized live in your browser.</span>
-        <button class="linkbtn" onClick={() => navigate('/settings#about')}>About</button>
+        <button class="linkbtn" onClick={() => navigate('/settings?s=about')}>About</button>
       </footer>
     </main>
   );

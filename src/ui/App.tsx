@@ -12,6 +12,12 @@ import { TapMode } from './screens/TapMode';
 import { Library } from './screens/Library';
 import { MyBeats } from './screens/MyBeats';
 import { BeatEditor } from './screens/BeatEditor';
+import { Dictionary } from './screens/Dictionary';
+import { WordGen } from './screens/WordGen';
+import { Stats } from './screens/Stats';
+import { Settings } from './screens/Settings';
+import { Calibrate } from './screens/Calibrate';
+import { HowTo } from './screens/HowTo';
 
 export function App() {
   const route = useRoute();
@@ -39,6 +45,12 @@ export function App() {
     case '/library': screen = <Library route={route} />; break;
     case '/my-beats': screen = <MyBeats />; break;
     case '/my-beats/edit': screen = <BeatEditor route={route} />; break;
+    case '/dictionary': screen = <Dictionary />; break;
+    case '/words': screen = <WordGen />; break;
+    case '/stats': screen = <Stats />; break;
+    case '/settings': screen = <Settings />; break;
+    case '/calibrate': screen = <Calibrate />; break;
+    case '/how': screen = <HowTo />; break;
     default: screen = <Home />;
   }
   return (
