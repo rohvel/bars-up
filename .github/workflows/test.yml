@@ -1,0 +1,31 @@
+name: Cross-browser tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run build
+      - name: Smoke test on Firefox, WebKit (iPhone) and mobile Chrome
+        run: npx playwright test tests/e2e/smoke.spec.ts --project=firefox --project=webkit --project=mobile-chrome
+      - name: Core e2e on Chrome
+        run: npx playwright test --project=chromium tests/e2e/timing.spec.ts tests/e2e/difficulty.spec.ts tests/e2e/library.spec.ts tests/e2e/pwa.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7

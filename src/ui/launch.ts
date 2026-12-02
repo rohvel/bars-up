@@ -93,7 +93,7 @@ export async function launchSession(opts: LaunchOptions): Promise<void> {
     } else {
       const id = beatRef.slice(2);
       const meta = (await getTrack(id))!;
-      const buffer = engine.testClock ? new AudioBuffer({ length: 1, sampleRate: 44100 }) : await decodeTrack(engine.ensure(), id);
+      const buffer = engine.silent ? null : await decodeTrack(engine.ensure(), id);
       source = { kind: 'track', trackId: id, name: meta.title, buffer, timing: timingOf(meta) };
     }
   }

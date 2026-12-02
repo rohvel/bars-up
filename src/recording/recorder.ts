@@ -34,7 +34,7 @@ export class Recorder {
 
   /** Asks for camera + mic. Throws if denied or unsupported. Returns the camera stream for the preview bubble. */
   async prepare(): Promise<MediaStream> {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Recording not supported');
+    if (engine.silent || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Recording not supported');
     this.cam = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true },

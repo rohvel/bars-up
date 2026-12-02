@@ -46,6 +46,7 @@ export function BeatEditor({ route }: { route: Route }) {
       setMeta(m);
       setCustomCat(!!m.category && !CATEGORIES.some((c) => c.id === m.category));
       try {
+        if (engine.silent) throw new Error('no audio');
         const buf = await decodeTrack(engine.ensure(), id);
         if (alive) setBuffer(buf);
       } catch {

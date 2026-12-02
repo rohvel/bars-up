@@ -3,7 +3,7 @@ import { useRoute } from './router';
 import { useStore } from '../storage/store';
 import { settingsStore, prefersReducedMotion } from '../storage/settings';
 import { engine } from '../audio/engine';
-import { ToastHost } from './components/Toast';
+import { ToastHost, toast } from './components/Toast';
 import { Home } from './screens/Home';
 import { Setup } from './screens/Setup';
 import { Game } from './screens/Game';
@@ -29,6 +29,10 @@ export function App() {
     engine.setMusicVolume(s.musicVolume);
     engine.setMetronomeVolume(s.metronomeVolume);
   }, [s.theme, s.reducedMotion, s.musicVolume, s.metronomeVolume]);
+
+  useEffect(() => {
+    if (!engine.hasWebAudio) toast('This browser has no Web Audio, so BARS UP runs silent here. Try Chrome, Safari or Firefox.');
+  }, []);
 
   useEffect(() => {
     if (route.path !== '/play') window.scrollTo(0, 0);

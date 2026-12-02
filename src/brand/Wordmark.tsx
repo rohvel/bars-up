@@ -15,7 +15,7 @@ export function AGlyph() {
   return (
     <svg class="wordmark__a" viewBox="0 0 66 100" aria-hidden="true" focusable="false">
       <path d="M0 100 L19 0 H47 L66 100 H44 L33 34 L22 100 Z" fill="currentColor" />
-      <path d="M20 91 L33 72 L46 91" fill="none" stroke="var(--rhyme-a)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt" />
+      <path d="M20.5 84 L33 65 L45.5 84" fill="none" stroke="var(--rhyme-a)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="butt" />
     </svg>
   );
 }

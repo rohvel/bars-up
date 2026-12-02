@@ -18,7 +18,7 @@ import type { SessionMode } from '../storage/stats';
 
 export type MusicSourceConfig =
   | { kind: 'builtin'; beatId: string }
-  | { kind: 'track'; trackId: string; name: string; buffer: AudioBuffer; timing: TrackTiming }
+  | { kind: 'track'; trackId: string; name: string; buffer: AudioBuffer | null; timing: TrackTiming }
   | { kind: 'click' };
 
 export interface SessionConfig {
@@ -124,7 +124,7 @@ export class GameSession {
 
   async start(): Promise<void> {
     await engine.unlock();
-    const dry = engine.testClock;
+    const dry = engine.silent;
     const ctx = dry ? null : engine.ensure();
     const now = engine.now();
     this.startTime = now + 0.2;
@@ -139,7 +139,7 @@ export class GameSession {
           this.players.push({ player, from: -1, until: Infinity });
           this.currentBeatName = def.name;
         }
-      } else if (src.kind === 'track') {
+      } else if (src.kind === 'track' && src.buffer) {
         this.track = new TrackPlayer(ctx, dest, src.buffer, src.timing, this.cfg.laneBpm, src.name);
         this.track.start(this.startTime, now);
         if (!this.endless) {
@@ -248,7 +248,7 @@ export class GameSession {
 
   private teardown() {
     this.scheduler.stop();
-    const t = engine.testClock ? 0 : engine.now();
+    const t = engine.silent ? 0 : engine.now();
     for (const p of this.players) p.player.stop(t);
     this.track?.stop(t);
     if (this.paused) void engine.resume();

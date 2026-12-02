@@ -39,6 +39,7 @@ class PreviewPlayer {
 
   async play(ref: string, fromFrac = 0) {
     this.stop();
+    if (engine.silent) return;
     await engine.unlock();
     const ctx = engine.ensure();
     const dest = engine.chain!.musicIn;

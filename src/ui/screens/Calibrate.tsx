@@ -19,6 +19,7 @@ export function Calibrate() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const start = async () => {
+    if (engine.silent) return;
     await engine.unlock();
     const ctx = engine.ensure();
     const beat = 60 / BPM;

@@ -358,7 +358,7 @@ a {
   border-radius: 16px;
   border: 1px solid var(--border);
 }
-.seg--tight { grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); }
+.seg--tight { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); }
 .seg__opt {
   display: flex;
   flex-direction: column;

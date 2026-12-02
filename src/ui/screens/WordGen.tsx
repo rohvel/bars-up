@@ -62,6 +62,7 @@ export function WordGen() {
 
   const start = async () => {
     stop();
+    if (engine.silent) return;
     await engine.unlock();
     const ctx = engine.ensure();
     const bpm = laneBpmOf(def);

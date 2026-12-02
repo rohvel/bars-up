@@ -9,8 +9,10 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { GameSession } from '../../game/session';
 import { isWordVisible, type BarSlot } from '../../game/schemes';
 import { songPosition, type SongPosition } from '../../game/timing';
+import { engine } from '../../audio/engine';
 
 const ROWS = 8;
+const testClock = engine.testClock;
 /** Marker x positions as fractions of lane width (beats 1-3); the word slot starts at WORD_X. */
 const DOT_X = [0.1, 0.22, 0.34];
 const WORD_X = 0.44;
@@ -154,6 +156,10 @@ export function LyricLane({ session, reducedMotion, onFrame }: { session: GameSe
       session.update(pos);
       frameCb.current?.(pos);
       lane.dataset.beat = String(pos.beatIndex);
+      if (testClock) {
+        lane.dataset.beatf = pos.beat.toFixed(6);
+        lane.dataset.t = engine.now().toFixed(6);
+      }
       const cur = pos.bar;
       // In reduced motion the lane snaps once per bar (no continuous easing).
       const scrollBar = reducedMotion ? Math.floor(pos.barFloat) + 0.75 : pos.barFloat;

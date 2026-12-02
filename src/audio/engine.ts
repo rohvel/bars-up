@@ -74,6 +74,12 @@ class AudioEngine {
   private muted = false;
   private recordDest: MediaStreamAudioDestinationNode | null = null;
   readonly testClock = typeof window !== 'undefined' && !!window.__BARS_UP_TEST__?.fakeAudioClock;
+  readonly hasWebAudio = typeof window !== 'undefined' && !!(window.AudioContext ?? window.webkitAudioContext);
+
+  /** No audio output: e2e fake clock, or a browser without Web Audio. Visuals then follow performance.now(). */
+  get silent(): boolean {
+    return this.testClock || !this.hasWebAudio;
+  }
 
   /** Creates the context lazily. Call from a user gesture when possible. */
   ensure(): AudioContext {
@@ -89,6 +95,7 @@ class AudioEngine {
 
   /** iOS Safari needs a resume + a played buffer inside a user gesture. */
   async unlock(): Promise<void> {
+    if (!this.hasWebAudio) return;
     const ctx = this.ensure();
     if (ctx.state !== 'running') {
       try {
@@ -109,12 +116,12 @@ class AudioEngine {
   }
 
   get running(): boolean {
-    return this.testClock || this.ctx?.state === 'running';
+    return this.silent || this.ctx?.state === 'running';
   }
 
   /** Audio clock in seconds. In e2e fake-clock mode this follows performance.now() (driven by page.clock). */
   now(): number {
-    if (this.testClock) {
+    if (this.silent) {
       if (this.fakePausedAt !== null) return this.fakePausedAt;
       return performance.now() / 1000 - this.fakePauseAccum;
     }
@@ -125,13 +132,13 @@ class AudioEngine {
   private fakePauseAccum = 0;
 
   latency(): number {
-    if (this.testClock || !this.ctx) return 0;
+    if (this.silent || !this.ctx) return 0;
     const c = this.ctx as AudioContext & { outputLatency?: number };
     return c.outputLatency || c.baseLatency || 0;
   }
 
   async suspend() {
-    if (this.testClock) {
+    if (this.silent) {
       if (this.fakePausedAt === null) this.fakePausedAt = this.now();
       return;
     }
@@ -139,7 +146,7 @@ class AudioEngine {
   }
 
   async resume() {
-    if (this.testClock) {
+    if (this.silent) {
       if (this.fakePausedAt !== null) {
         this.fakePauseAccum = performance.now() / 1000 - this.fakePausedAt;
         this.fakePausedAt = null;

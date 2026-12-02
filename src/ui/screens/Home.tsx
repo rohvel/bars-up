@@ -44,7 +44,7 @@ export function Home() {
       <section class="hero">
         <div class="hero__brand">
           <LogoMark size={84} />
-          <h1 class="hero__title">
+          <h1 class="hero__title" aria-label="BARS UP">
             <Wordmark size="xl" />
           </h1>
         </div>
