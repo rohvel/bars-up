@@ -1,0 +1,6 @@
+/**
+ * Slurs that are ALWAYS removed from the word data, regardless of the Clean mode toggle.
+ * Stored base64-encoded so the source stays readable. Decoded only at build time.
+ */
+const ENCODED = "bmlnZ2VyLG5pZ2dlcnMsbmlnZ2EsbmlnZ2FzLG5pZ2csbmlnZ2F6LGZhZ2dvdCxmYWdnb3RzLGZhZyxmYWdzLGZhZ2d5LGR5a2UsZHlrZXMsdHJhbm55LHRyYW5uaWVzLHNoZW1hbGUscmV0YXJkLHJldGFyZHMscmV0YXJkZWQsdGFyZCxzcGljLHNwaWNzLHNwaWNrLGNoaW5rLGNoaW5rcyxnb29rLGdvb2tzLGtpa2Usa2lrZXMsd2V0YmFjayx3ZXRiYWNrcyxjb29uLGNvb25zLHJhZ2hlYWQscmFnaGVhZHMsdG93ZWxoZWFkLHRvd2VsaGVhZHMsYmVhbmVyLGJlYW5lcnMsamFwLGphcHMscGFraSxwYWtpcyxkYXJraWUsZGFya2llcyxzYW1ibyxjaGluYW1hbixyZWRza2luLHJlZHNraW5zLGhhbGZicmVlZCxob21vLGhvbW9zLGdvbGxpd29nLHBpY2thbmlubnksemlwcGVyaGVhZCxzcXVhdyxzcXVhd3Msd29wLHdvcHMsZGFnbyxkYWdvcyxob25reSxob25raWVzLG5lZ3JvLG5lZ3JvZXMsbmVncm9pZCxqaWdhYm9vLG1vbmdvbG9pZCxzcGF6LHNwYXN0aWMsbGVzYm8sbGV6emllLGh5bWllLHlpZCx5aWRzLGd5cHBvLGRpbmR1";
+export const SLURS: ReadonlySet<string> = new Set(Buffer.from(ENCODED, "base64").toString("utf8").split(","));
