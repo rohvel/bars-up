@@ -495,3 +495,4 @@ button.chip.is-on { color: var(--text); border-color: var(--primary); background
 @media (prefers-reduced-motion: reduce) {
   .bg::before { animation: none; }
 }
+.chip--ghost { background: transparent; border-style: dashed; color: var(--muted); }

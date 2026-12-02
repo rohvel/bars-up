@@ -11,7 +11,7 @@ import { beatById, beatsInCategory } from '../audio/beats';
 import type { BeatDef } from '../audio/beats/dsl';
 import type { RhymeIndex } from '../data/rhymeIndex';
 import { WordPicker } from './wordPicker';
-import { buildBlock, DIFFICULTY_INFO, shownWords, type BarSlot, type Difficulty } from './schemes';
+import { buildBlock, DIFFICULTY_INFO, type BarSlot, type Difficulty } from './schemes';
 import { mulberry32, type Rng } from './seededRng';
 import { beatAtTime, songPosition, visualClock, COUNT_IN_BEATS, STEPS_PER_BEAT, type SongPosition } from './timing';
 import type { SessionMode } from '../storage/stats';
@@ -46,7 +46,7 @@ export interface SessionResult {
   seconds: number;
   beatRef: string;
   beatName: string;
-  words: string[];
+  words: Array<{ word: string; shown: boolean }>;
   completed: boolean;
   laneBpm: number;
 }
@@ -279,7 +279,7 @@ export class GameSession {
       seconds,
       beatRef: this.cfg.beatRef,
       beatName: this.currentBeatName,
-      words: shownWords(this.plan, bars - 1),
+      words: this.plan.slice(0, bars).map((sl) => ({ word: sl.word, shown: sl.display === 'word' })),
       completed,
       laneBpm: this.cfg.laneBpm,
     });

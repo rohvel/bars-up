@@ -8,6 +8,7 @@ import { Home } from './screens/Home';
 import { Setup } from './screens/Setup';
 import { Game } from './screens/Game';
 import { Results } from './screens/Results';
+import { TapMode } from './screens/TapMode';
 
 export function App() {
   const route = useRoute();
@@ -31,6 +32,7 @@ export function App() {
     case '/setup': screen = <Setup route={route} />; break;
     case '/play': screen = <Game key={route.params.get('r') ?? 'play'} />; break;
     case '/results': screen = <Results />; break;
+    case '/tap': screen = <TapMode />; break;
     default: screen = <Home />;
   }
   return (

@@ -114,7 +114,7 @@ export async function launchSession(opts: LaunchOptions): Promise<void> {
     beatRef,
     beatName,
   };
-  appState.launch = { config, rec: s.rec && opts.mode !== 'daily' ? true : s.rec };
+  appState.launch = { config, rec: s.rec };
   appState.lastLaunch = appState.launch;
   appState.result = null;
   appState.recording = null;

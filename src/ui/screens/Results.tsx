@@ -127,12 +127,15 @@ export function Results() {
 
       {r.words.length > 0 && (
         <section class="card">
-          <h2 class="label">Words you hit ({r.words.length})</h2>
+          <h2 class="label">Rhyme words this session ({r.words.length})</h2>
           <ul class="chips" data-testid="words-used">
             {r.words.map((w, i) => (
-              <li class="chip" key={`${w}-${i}`}>{w}</li>
+              <li class={`chip${w.shown ? "" : " chip--ghost"}`} key={`${w.word}-${i}`} title={w.shown ? "On screen" : "A rhyme that fit your ? slot"}>
+                {w.word}
+              </li>
             ))}
           </ul>
+          {r.words.some((w) => !w.shown) && <p class="hint">Dimmed words are rhymes that would have fit your “?” slots.</p>}
         </section>
       )}
 
