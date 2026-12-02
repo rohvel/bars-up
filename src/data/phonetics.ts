@@ -71,6 +71,10 @@ export function isTrivialPair(a: string, b: string, pronA?: string, pronB?: stri
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   if (short.length >= 3 && (long.endsWith(short) || long.startsWith(short))) return true;
   if (stemOf(a) === stemOf(b)) return true;
+  // Long shared spelling tails are identical rhymes ("prescription"/"subscription").
+  let common = 0;
+  while (common < short.length && a[a.length - 1 - common] === b[b.length - 1 - common]) common++;
+  if (common >= 7) return true;
   if (pronA && pronB && pronA === pronB) return true;
   return false;
 }
