@@ -226,7 +226,9 @@ export class GameSession {
       this.lastBeatChange = wall;
       return;
     }
-    if (!engine.silent && wall - this.lastBeatChange > 1500) {
+    // 4 s: long enough for slow output devices (Bluetooth wake-up) to start; a late start stays in sync
+    // because session time is anchored to the audio clock.
+    if (!engine.silent && wall - this.lastBeatChange > 4000) {
       engine.fallbackToWallClock();
       this.onStall?.();
     }
