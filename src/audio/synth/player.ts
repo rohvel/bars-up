@@ -93,7 +93,8 @@ export class BeatPlayer {
           }
         } else {
           const m = ev as MelodicEvent;
-          const base = 12 * BASE_OCTAVE[lane.voice as MelodicVoice] + this.def.keyRoot + chord.root;
+          const keyRel = KEY_RELATIVE.has(lane.voice) && !m.chord;
+          const base = 12 * BASE_OCTAVE[lane.voice as MelodicVoice] + this.def.keyRoot + (keyRel ? 0 : chord.root);
           const dur = m.dur * subDur;
           if (m.chord) {
             const tones = CHORD_TYPES[chord.type] ?? CHORD_TYPES.m!;
@@ -112,6 +113,9 @@ export class BeatPlayer {
     this.synth.stop(t);
   }
 }
+
+/** Lead and bell melodies are written relative to the key (so they stay in scale over chord changes). */
+const KEY_RELATIVE = new Set<string>(['lead', 'bell']);
 
 /** Octave register per voice (MIDI octave number; 12 * n + keyRoot). */
 const BASE_OCTAVE: Record<MelodicVoice, number> = {

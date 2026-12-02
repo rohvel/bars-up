@@ -8,6 +8,11 @@ import './ui/styles/game.css';
 
 render(<App />, document.getElementById("app")!);
 window.__barsUp = { ...(window.__barsUp ?? {}), engine };
+if (window.__BARS_UP_TEST__) {
+  void import('./testHooks').then((m) => {
+    window.__barsUp = { ...(window.__barsUp ?? {}), ...m };
+  });
+}
 
 // Unlock the AudioContext on the very first gesture (iOS Safari requirement).
 const unlock = () => {

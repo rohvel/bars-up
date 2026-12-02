@@ -149,3 +149,79 @@ export function chooseN<T>(rng: Rng, arr: readonly T[], n: number): T[] {
 }
 
 export const vary = (rng: Rng, base: number, spread: number) => base + (rng() * 2 - 1) * spread;
+
+export const SCALES = {
+  minor: [0, 2, 3, 5, 7, 8, 10],
+  pent: [0, 3, 5, 7, 10],
+  major: [0, 2, 4, 5, 7, 9, 11],
+  dorian: [0, 2, 3, 5, 7, 9, 10],
+  blues: [0, 3, 5, 6, 7, 10],
+} as const;
+
+export function scaleOf(mode: 'minor' | 'major' | 'dorian'): readonly number[] {
+  return mode === 'major' ? SCALES.major : mode === 'dorian' ? SCALES.dorian : SCALES.minor;
+}
+
+/** A melody that walks the scale in small steps; returns note values (semitones) for `count` hits. */
+export function walkNotes(rng: Rng, scale: readonly number[], count: number, opts: { low?: number; high?: number; maxStep?: number; start?: number } = {}): number[] {
+  const low = opts.low ?? 0;
+  const high = opts.high ?? scale.length * 2 - 1;
+  const maxStep = opts.maxStep ?? 2;
+  let deg = opts.start ?? Math.floor(rng() * scale.length);
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) {
+    out.push(Math.floor(deg / scale.length) * 12 + scale[((deg % scale.length) + scale.length) % scale.length]!);
+    deg += Math.round((rng() * 2 - 1) * maxStep);
+    if (deg < low) deg = low + 1;
+    if (deg > high) deg = high - 1;
+  }
+  return out;
+}
+
+/** Counts hits (x, X, ~) in a rhythm string. */
+export const hits = (rhythm: string) => (rhythm.match(/[xX~]/g) ?? []).length;
+
+/** Random melody line over a rhythm. */
+export function melody(rng: Rng, rhythm: string, scale: readonly number[], opts: { low?: number; high?: number; maxStep?: number; start?: number } = {}): string {
+  return line(rhythm, walkNotes(rng, scale, Math.max(1, hits(rhythm)), opts));
+}
+
+/** 808 line from a kick lane: every kick is a note, some glide in, held up to maxHold steps. */
+export function slideLine(rng: Rng, kick: string, notes: number[], glideProb: number, maxHold: number): string {
+  const k = kick.replace(/[\s|]/g, '');
+  let r = '';
+  let held = 0;
+  let on = false;
+  for (let i = 0; i < k.length; i++) {
+    const c = k[i]!;
+    if (c === 'X' || c === 'x') {
+      r += i > 0 && rng() < glideProb ? '~' : 'x';
+      held = 0;
+      on = true;
+    } else if (on && held < maxHold) {
+      r += '-';
+      held++;
+    } else {
+      r += '.';
+      on = false;
+    }
+  }
+  return line(r, notes);
+}
+
+/** Random rhythm with roughly `density` hits per step, never on protected steps. */
+export function randomRhythm(rng: Rng, steps: number, density: number, holdProb = 0.5, protect: number[] = []): string {
+  let r = '';
+  let on = false;
+  for (let i = 0; i < steps; i++) {
+    if (!protect.includes(i) && rng() < density) {
+      r += 'x';
+      on = true;
+    } else if (on && rng() < holdProb) r += '-';
+    else {
+      r += '.';
+      on = false;
+    }
+  }
+  return r;
+}

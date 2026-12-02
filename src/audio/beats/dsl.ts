@@ -8,7 +8,7 @@
  *
  * Melodic lanes: whitespace-separated tokens, one per step.
  *   .  rest        -  hold previous note
- *   N  note N semitones above the current chord root (may be negative), e.g. 0 7 12 -5
+ *   N  note N semitones above the current chord root (lead/bell: above the key root), e.g. 0 7 12 -5
  *   ~N glide into the note (808/lead)      N! accent
  *   c  play the current chord (keys/pad/pluck/brass/bell)    C accented chord
  */
