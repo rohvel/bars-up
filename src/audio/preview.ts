@@ -14,7 +14,9 @@ type Listener = (ref: string | null) => void;
 class PreviewPlayer {
   ref: string | null = null;
   private startedAt = 0;
-  private offsetFrac = 0;
+  /** waveform domain: built-ins = the 8 s window, tracks = the whole file */
+  private domain = PREVIEW_SECONDS;
+  private domainStart = 0;
   private stopFn: (() => void) | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<Listener>();
@@ -32,7 +34,7 @@ class PreviewPlayer {
   progress(ref: string): number {
     if (this.ref !== ref) return -1;
     const el = engine.now() - this.startedAt;
-    return Math.min(1, this.offsetFrac + el / PREVIEW_SECONDS);
+    return Math.min(1, (this.domainStart + el) / this.domain);
   }
 
   async play(ref: string, fromFrac = 0) {
@@ -40,8 +42,8 @@ class PreviewPlayer {
     await engine.unlock();
     const ctx = engine.ensure();
     const dest = engine.chain!.musicIn;
-    fromFrac = Math.max(0, Math.min(0.95, fromFrac));
-    const remaining = PREVIEW_SECONDS * (1 - fromFrac);
+    fromFrac = Math.max(0, Math.min(0.98, fromFrac));
+    const remaining = ref.startsWith('b:') ? PREVIEW_SECONDS * (1 - fromFrac) : PREVIEW_SECONDS;
     if (ref.startsWith('b:')) {
       const def = beatById(ref.slice(2));
       if (!def) return;
@@ -54,6 +56,8 @@ class PreviewPlayer {
       const sched = new Scheduler(() => ctx.currentTime);
       sched.add((step, time, dur) => player.scheduleStep(step, time, dur));
       sched.start(startTime, bpm, firstStep);
+      this.domain = PREVIEW_SECONDS;
+      this.domainStart = fromFrac * PREVIEW_SECONDS;
       this.stopFn = () => {
         sched.stop();
         player.synth.fadeOut(ctx.currentTime, 0.12);
@@ -67,7 +71,9 @@ class PreviewPlayer {
       src.buffer = buf;
       const g = ctx.createGain();
       src.connect(g).connect(dest);
-      const startAt = Math.max(meta.trimStart, meta.downbeat) + fromFrac * PREVIEW_SECONDS;
+      const startAt = fromFrac > 0 ? Math.max(meta.trimStart, fromFrac * buf.duration) : Math.max(meta.trimStart, meta.downbeat);
+      this.domain = buf.duration;
+      this.domainStart = startAt;
       const t = ctx.currentTime + 0.03;
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(1, t + 0.02);
@@ -85,7 +91,6 @@ class PreviewPlayer {
     }
     this.ref = ref;
     this.startedAt = engine.now();
-    this.offsetFrac = fromFrac;
     this.timer = setTimeout(() => this.stop(), remaining * 1000);
     this.emit();
   }

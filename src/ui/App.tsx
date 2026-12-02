@@ -9,6 +9,9 @@ import { Setup } from './screens/Setup';
 import { Game } from './screens/Game';
 import { Results } from './screens/Results';
 import { TapMode } from './screens/TapMode';
+import { Library } from './screens/Library';
+import { MyBeats } from './screens/MyBeats';
+import { BeatEditor } from './screens/BeatEditor';
 
 export function App() {
   const route = useRoute();
@@ -33,6 +36,9 @@ export function App() {
     case '/play': screen = <Game key={route.params.get('r') ?? 'play'} />; break;
     case '/results': screen = <Results />; break;
     case '/tap': screen = <TapMode />; break;
+    case '/library': screen = <Library route={route} />; break;
+    case '/my-beats': screen = <MyBeats />; break;
+    case '/my-beats/edit': screen = <BeatEditor route={route} />; break;
     default: screen = <Home />;
   }
   return (
