@@ -15,6 +15,8 @@ import { navigate } from './router';
 export interface LaunchState {
   config: SessionConfig;
   rec: boolean;
+  /** The player picked "Full track". */
+  full: boolean;
 }
 
 export const appState: {
@@ -114,7 +116,7 @@ export async function launchSession(opts: LaunchOptions): Promise<void> {
     beatRef,
     beatName,
   };
-  appState.launch = { config, rec: s.rec };
+  appState.launch = { config, rec: s.rec, full: opts.mode === 'normal' && length === 'full' };
   appState.lastLaunch = appState.launch;
   appState.result = null;
   appState.recording = null;

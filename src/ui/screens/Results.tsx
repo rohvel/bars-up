@@ -60,7 +60,7 @@ export function Results() {
 
   if (!r) return null;
   const last = appState.lastLaunch;
-  const wasFull = !!last && last.config.mode === 'normal' && last.config.bars >= 96 && r.completed;
+  const wasFull = !!last?.full && r.completed;
   const headline = headlineFor(r.bars, r.mode, wasFull);
   const diffLabel = DIFFICULTY_INFO[r.difficulty].label;
   const ext = rec?.mime.includes('mp4') ? 'mp4' : 'webm';
