@@ -76,9 +76,25 @@ class AudioEngine {
   readonly testClock = typeof window !== 'undefined' && !!window.__BARS_UP_TEST__?.fakeAudioClock;
   readonly hasWebAudio = typeof window !== 'undefined' && !!(window.AudioContext ?? window.webkitAudioContext);
 
-  /** No audio output: e2e fake clock, or a browser without Web Audio. Visuals then follow performance.now(). */
+  /** Set when the audio clock stalls (no output device, audio blocked): visuals switch to the wall clock. */
+  private wallFallback = false;
+
+  /** No audio output: e2e fake clock, no Web Audio, or a stalled audio clock. Visuals then follow performance.now(). */
   get silent(): boolean {
-    return this.testClock || !this.hasWebAudio;
+    return this.testClock || !this.hasWebAudio || this.wallFallback;
+  }
+
+  get stalled(): boolean {
+    return this.wallFallback;
+  }
+
+  /** Continue time from the current audio time on the wall clock (keeps the lane moving). */
+  fallbackToWallClock() {
+    if (this.silent) return;
+    const t = this.ctx?.currentTime ?? 0;
+    this.fakePauseAccum = performance.now() / 1000 - t;
+    this.fakePausedAt = null;
+    this.wallFallback = true;
   }
 
   /** Creates the context lazily. Call from a user gesture when possible. */

@@ -76,6 +76,7 @@ export class GameSession {
   private currentBeatName: string;
   onEnd: ((r: SessionResult) => void) | null = null;
   onBar: ((bar: number, slot: BarSlot | undefined) => void) | null = null;
+  onStall: (() => void) | null = null;
   private lastBarSeen = -2;
 
   constructor(
@@ -148,7 +149,7 @@ export class GameSession {
         }
       }
     }
-    this.scheduler.add((step, time, stepDur) => this.onStep(step, time, stepDur, dry));
+    this.scheduler.add((step, time, stepDur) => this.onStep(step, time, stepDur, dry || engine.silent));
     this.status = 'countin';
     this.scheduler.start(this.startTime, this.cfg.laneBpm);
   }
@@ -203,6 +204,7 @@ export class GameSession {
   /** Called from the render loop; advances status and fires end-of-session. */
   update(pos: SongPosition) {
     if (this.finished || this.status === 'idle') return;
+    this.watchdog(pos);
     if (pos.bar !== this.lastBarSeen) {
       this.lastBarSeen = pos.bar;
       if (pos.bar >= 0) this.onBar?.(pos.bar, this.slot(pos.bar));
@@ -212,6 +214,22 @@ export class GameSession {
     else if (pos.bar < end) this.status = 'playing';
     else if (pos.bar < end + OUTRO_BARS) this.status = 'outro';
     else this.finish(true);
+  }
+
+  private lastBeatSeen = NaN;
+  private lastBeatChange = 0;
+  /** If the audio clock stops advancing while playing (no output device, audio blocked), keep going on the wall clock. */
+  private watchdog(pos: SongPosition) {
+    const wall = performance.now();
+    if (pos.beat !== this.lastBeatSeen || this.paused) {
+      this.lastBeatSeen = pos.beat;
+      this.lastBeatChange = wall;
+      return;
+    }
+    if (!engine.silent && wall - this.lastBeatChange > 1500) {
+      engine.fallbackToWallClock();
+      this.onStall?.();
+    }
   }
 
   /** Endless: stop after the current bar, play the 2-bar outro, then finish. */

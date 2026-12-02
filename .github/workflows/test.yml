@@ -18,6 +18,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps firefox webkit
+      - name: Virtual audio device (CI runners have no sound card)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=virtual
+          pactl set-default-sink virtual
       - run: npm run build
       - name: Smoke test on Firefox, WebKit (iPhone) and mobile Chrome
         run: npx playwright test tests/e2e/smoke.spec.ts --project=firefox --project=webkit --project=mobile-chrome

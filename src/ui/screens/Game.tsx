@@ -54,6 +54,7 @@ export function Game() {
       setLive(announce(b, slot));
       setBeatName(session.beatName);
     };
+    session.onStall = () => toast('No audio output detected, so we kept the lane rolling silently. Check your sound and run it back.');
     session.onEnd = async (r: SessionResult) => {
       if (disposed) return;
       let recording: { blob: Blob; mime: string } | null = null;

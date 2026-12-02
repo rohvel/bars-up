@@ -27,6 +27,11 @@ test('every screen renders without console errors, and a session plays to the re
   await page.getByTestId('start').click();
   await expect(page.getByTestId('game')).toBeVisible();
   await expect(page.getByTestId('bar-label')).toContainText('Bar 1', { timeout: 20_000 });
+  const audio = await page.evaluate(() => {
+    const e = (window as any).__barsUp.engine;
+    return { webAudio: e.hasWebAudio, state: e.ctx?.state ?? 'none', stalledFallback: e.stalled, outputLatency: e.ctx?.outputLatency ?? null };
+  });
+  console.log(`[${test.info().project.name}] audio`, JSON.stringify(audio));
   // keyboard: Space pauses, Space resumes
   await page.keyboard.press('Space');
   await expect(page.getByTestId('resume')).toBeVisible();
