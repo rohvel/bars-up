@@ -1,0 +1,42 @@
+{
+  "name": "bars-up",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BARS UP: freestyle rap trainer. Land it on the four.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build:rhymes": "tsx scripts/build-rhymes.ts",
+    "build:icons": "tsx scripts/build-icons.ts",
+    "build:og": "tsx scripts/build-og.ts",
+    "copy:fonts": "tsx scripts/copy-fonts.ts"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "music-metadata": "^13.0.4",
+    "preact": "^11.2.0",
+    "web-audio-beat-detector": "^8.2.39"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/anton": "^5.3.0",
+    "@playwright/test": "^1.65.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "badwords-list": "^2.0.1-4",
+    "cmu-pronouncing-dictionary": "^3.0.0",
+    "leo-profanity": "^1.9.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "wordlist-english": "^1.2.1"
+  }
+}

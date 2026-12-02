@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+scripts/.cache/
+.lighthouse/
+*.log
+.DS_Store
+.env
+.env.*
+.claude/settings.local.json
+
+# Never commit audio. Built-in beats are synthesized in code; imported beats live only in the browser.
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg
+*.aac
